@@ -1,23 +1,30 @@
-import type { Champion, GuessResult } from './types'
+import type { Champion, Direction, GuessResult, Match } from './types'
 
-/**
- * EXERCISE 1: compare a guessed champion with today's answer.
- *
- * This decides every cell colour and arrow in the guess table, so the whole
- * game depends on it. Read LEARN.md first, then run `npm test` and make the
- * tests in compare.test.ts pass.
- *
- * Rules:
- *   - resource, range, region: 'correct' if equal, otherwise 'wrong'
- *   - classes: 'correct' if both have exactly the same classes (order doesn't
- *     matter), 'partial' if they share at least one, otherwise 'wrong'
- *   - releaseYear, difficulty: 'higher' if the ANSWER's value is bigger than
- *     the guess's, 'lower' if smaller, 'equal' if the same
- *   - isWin: the guess is the same champion as the answer (compare ids)
- *
- * Tip: write a small helper for the numbers so you don't repeat yourself.
- */
+// Reference solution. Try the exercise on `main` before reading this!
+
+const same = <T>(a: T, b: T): Match => (a === b ? 'correct' : 'wrong')
+
+function overlap(guess: string[], answer: string[]): Match {
+  const shared = guess.filter((c) => answer.includes(c)).length
+  if (shared === guess.length && shared === answer.length) return 'correct'
+  return shared > 0 ? 'partial' : 'wrong'
+}
+
+function direction(guess: number, answer: number): Direction {
+  if (answer > guess) return 'higher'
+  if (answer < guess) return 'lower'
+  return 'equal'
+}
+
 export function compareChampion(guess: Champion, answer: Champion): GuessResult {
-  // Delete this line and write your implementation.
-  throw new Error(`TODO: compare ${guess.name} with ${answer.name} (see LEARN.md)`)
+  return {
+    champion: guess,
+    classes: overlap(guess.classes, answer.classes),
+    resource: same(guess.resource, answer.resource),
+    range: same(guess.range, answer.range),
+    region: same(guess.region, answer.region),
+    releaseYear: direction(guess.releaseYear, answer.releaseYear),
+    difficulty: direction(guess.difficulty, answer.difficulty),
+    isWin: guess.id === answer.id,
+  }
 }
