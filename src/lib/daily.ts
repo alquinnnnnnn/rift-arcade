@@ -34,3 +34,10 @@ export function msUntilNextDay(now: Date = new Date()): number {
   const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1)
   return next - now.getTime()
 }
+
+/** True if `dateKey` is the day right before `today` (both like "2026-12-12"). */
+export function isYesterday(dateKey: string, today: string): boolean {
+  const day = new Date(today + 'T00:00:00Z')   // turn the text into a real date (UTC midnight)
+  day.setUTCDate(day.getUTCDate() - 1)       // step back one day
+  return todayKey(day) === dateKey                  // turn it back into text and compare with... ?
+}
